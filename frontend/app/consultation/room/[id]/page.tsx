@@ -1,0 +1,2 @@
+import { ConsultationPanel } from "@/components/consultation/consultation-panel";
+export default async function RoomPage({ params }: { params: Promise<{ id: string }> }) { const { id } = await params; return <main className="mx-auto max-w-7xl px-4 py-12"><p className="font-bold text-brand-600">Secure room #{id}</p><h1 className="mb-8 text-4xl font-black">Consultation session</h1><ConsultationPanel /></main>; }

@@ -1,0 +1,1 @@
+export async function sendOmnichannelNotification(input: { userId: string; title: string; body: string; channels: Array<"EMAIL" | "SMS" | "WHATSAPP" | "PUSH"> }) { return { queued: true, ...input }; }

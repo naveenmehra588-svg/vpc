@@ -1,0 +1,10 @@
+import { Router } from "express";
+import { createAppointmentSchema } from "@vetpetcare/shared";
+import { prisma } from "../config/prisma.js";
+import { requireAuth, requireRole } from "../middleware/auth.js";
+import { validate } from "../middleware/validate.js";
+export const appointmentsRouter = Router();
+appointmentsRouter.get("/", requireAuth, async (req, res) => { const appointments = await prisma.appointment.findMany({ where: req.user?.role === "CUSTOMER" ? { userId: req.user.id } : undefined, include: { pet: true, veterinarian: true }, orderBy: { startsAt: "desc" } }); res.json({ appointments }); });
+appointmentsRouter.post("/", requireAuth, validate(createAppointmentSchema), async (req, res) => { const appointment = await prisma.appointment.create({ data: { ...req.body, userId: req.user!.id, status: "PENDING" } }); res.status(201).json({ appointment }); });
+appointmentsRouter.patch("/:id/accept", requireAuth, requireRole("VET", "ADMIN"), async (req, res) => { const appointment = await prisma.appointment.update({ where: { id: req.params.id }, data: { status: "CONFIRMED" } }); res.json({ appointment }); });
+appointmentsRouter.patch("/:id/reject", requireAuth, requireRole("VET", "ADMIN"), async (req, res) => { const appointment = await prisma.appointment.update({ where: { id: req.params.id }, data: { status: "REJECTED" } }); res.json({ appointment }); });

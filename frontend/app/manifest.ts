@@ -1,0 +1,1 @@
+export default function manifest() { return { name: "VetPetCare", short_name: "VetPetCare", description: "Pet care, online vet consults, pharmacy, and store.", start_url: "/", display: "standalone", background_color: "#f8fafc", theme_color: "#06b6d4", icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }] }; }
