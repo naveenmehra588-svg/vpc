@@ -1,0 +1,18 @@
+import compression from "compression";
+import cors from "cors";
+import express from "express";
+import rateLimit from "express-rate-limit";
+import helmet from "helmet";
+import morgan from "morgan";
+import { env } from "./config/env.js";
+import { router } from "./routes/index.js";
+export const app = express();
+app.set("trust proxy", 1);
+app.use(helmet());
+app.use(cors({ origin: [env.FRONTEND_URL], credentials: true }));
+app.use(rateLimit({ windowMs: 60_000, limit: 120 }));
+app.use(express.json({ limit: "2mb" }));
+app.use(compression());
+app.use(morgan("combined"));
+app.get("/health", (_req, res) => res.json({ ok: true, service: "vetpetcare-api", timestamp: new Date().toISOString() }));
+app.use("/api", router);

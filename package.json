@@ -1,0 +1,22 @@
+{
+  "name": "vetpetcare",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VetPetCare full-stack pet care, telemedicine, pharmacy, and ecommerce platform.",
+  "workspaces": ["frontend", "backend", "admin", "shared"],
+  "scripts": {
+    "dev": "npm run dev --workspace frontend & npm run dev --workspace backend",
+    "build": "npm run build --workspace shared && npm run build --workspace frontend && npm run build --workspace backend && npm run build --workspace admin",
+    "lint": "npm run lint --workspace frontend && npm run lint --workspace backend && npm run lint --workspace admin",
+    "typecheck": "npm run typecheck --workspace shared && npm run typecheck --workspace frontend && npm run typecheck --workspace backend && npm run typecheck --workspace admin",
+    "db:generate": "prisma generate --schema prisma/schema.prisma",
+    "db:migrate": "prisma migrate deploy --schema prisma/schema.prisma",
+    "db:seed": "tsx prisma/seed.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.21",
+    "prisma": "^6.8.2",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}

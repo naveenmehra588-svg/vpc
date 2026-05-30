@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#ecfeff"/>
+      <stop offset="0.5" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#d1fae5"/>
+    </linearGradient>
+    <linearGradient id="brand" x1="0" x2="1">
+      <stop stop-color="#06b6d4"/>
+      <stop offset="1" stop-color="#10b981"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="1020" cy="110" r="220" fill="#06b6d4" opacity="0.16"/>
+  <circle cx="140" cy="540" r="260" fill="#10b981" opacity="0.14"/>
+  <rect x="80" y="88" width="1040" height="454" rx="48" fill="white" opacity="0.76"/>
+  <rect x="112" y="120" width="96" height="96" rx="28" fill="url(#brand)"/>
+  <path d="M138 171c12-34 56-34 68 0 6 20-8 38-34 38s-40-18-34-38Z" fill="white"/>
+  <circle cx="142" cy="147" r="12" fill="white"/>
+  <circle cx="160" cy="136" r="12" fill="white"/>
+  <circle cx="181" cy="147" r="12" fill="white"/>
+  <text x="240" y="165" fill="#0f172a" font-family="Inter, Arial, sans-serif" font-size="42" font-weight="900">VetPetCare</text>
+  <text x="112" y="308" fill="#0f172a" font-family="Inter, Arial, sans-serif" font-size="74" font-weight="900">Instant vets, pharmacy</text>
+  <text x="112" y="392" fill="#0891b2" font-family="Inter, Arial, sans-serif" font-size="74" font-weight="900">and healthier pets.</text>
+  <text x="116" y="468" fill="#475569" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="600">Telemedicine • Ecommerce • Health records • Subscriptions</text>
+</svg>

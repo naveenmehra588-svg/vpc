@@ -1,0 +1,4 @@
+body { margin: 0; font-family: Inter, system-ui, sans-serif; background: #020617; color: white; }
+main { min-height: 100vh; padding: 48px; }
+.card { border: 1px solid rgba(255,255,255,.12); border-radius: 28px; padding: 24px; background: rgba(15,23,42,.72); backdrop-filter: blur(24px); }
+.grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }

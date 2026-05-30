@@ -1,0 +1,286 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+
+enum Role { CUSTOMER VET ADMIN SUPPORT }
+enum ApprovalStatus { PENDING APPROVED REJECTED }
+enum AppointmentStatus { PENDING CONFIRMED IN_PROGRESS COMPLETED CANCELLED REJECTED }
+enum ConsultationMode { CHAT AUDIO VIDEO EMERGENCY }
+enum OrderStatus { PENDING PAID PROCESSING SHIPPED DELIVERED CANCELLED REFUNDED }
+enum PaymentStatus { CREATED AUTHORIZED CAPTURED FAILED REFUNDED }
+enum SubscriptionStatus { ACTIVE PAUSED CANCELLED EXPIRED }
+enum TicketStatus { OPEN PENDING RESOLVED CLOSED }
+
+model User {
+  id String @id @default(cuid())
+  email String @unique
+  name String
+  phone String?
+  role Role @default(CUSTOMER)
+  imageUrl String?
+  loyaltyPoints Int @default(0)
+  referralCode String? @unique
+  lastLoginAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  pets Pet[]
+  veterinarian Veterinarian?
+  appointments Appointment[]
+  orders Order[]
+  reviews Review[]
+  notifications Notification[]
+  supportTickets SupportTicket[]
+  auditLogs AuditLog[]
+}
+
+model Pet {
+  id String @id @default(cuid())
+  userId String
+  name String
+  species String
+  breed String?
+  gender String?
+  birthday DateTime?
+  weightKg Decimal?
+  allergies String[] @default([])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  appointments Appointment[]
+  medicalRecords MedicalRecord[]
+}
+
+model Veterinarian {
+  id String @id @default(cuid())
+  userId String @unique
+  licenseNumber String @unique
+  specialties String[]
+  bio String
+  kycUrl String?
+  approvalStatus ApprovalStatus @default(PENDING)
+  rating Decimal @default(0)
+  consultationFee Int @default(299)
+  availability Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  appointments Appointment[]
+  consultations Consultation[]
+  reviews Review[]
+}
+
+model Appointment {
+  id String @id @default(cuid())
+  userId String
+  petId String
+  veterinarianId String?
+  mode ConsultationMode
+  symptoms String
+  status AppointmentStatus @default(PENDING)
+  startsAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pet Pet @relation(fields: [petId], references: [id], onDelete: Cascade)
+  veterinarian Veterinarian? @relation(fields: [veterinarianId], references: [id])
+  consultation Consultation?
+}
+
+model Consultation {
+  id String @id @default(cuid())
+  appointmentId String @unique
+  veterinarianId String
+  roomId String @unique
+  mode ConsultationMode
+  startedAt DateTime?
+  endedAt DateTime?
+  recordingUrl String?
+  summary String?
+  notes String?
+  createdAt DateTime @default(now())
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  veterinarian Veterinarian @relation(fields: [veterinarianId], references: [id])
+  messages Message[]
+  prescriptions Prescription[]
+}
+
+model Message {
+  id String @id @default(cuid())
+  consultationId String
+  senderId String
+  body String
+  attachmentUrl String?
+  createdAt DateTime @default(now())
+  consultation Consultation @relation(fields: [consultationId], references: [id], onDelete: Cascade)
+}
+
+model MedicalRecord {
+  id String @id @default(cuid())
+  petId String
+  title String
+  type String
+  fileUrl String
+  issuedAt DateTime?
+  createdAt DateTime @default(now())
+  pet Pet @relation(fields: [petId], references: [id], onDelete: Cascade)
+}
+
+model Category {
+  id String @id @default(cuid())
+  name String
+  slug String @unique
+  products Product[]
+}
+
+model Product {
+  id String @id @default(cuid())
+  categoryId String
+  name String
+  slug String @unique
+  description String
+  brand String?
+  price Int
+  compareAtPrice Int?
+  inventory Int @default(0)
+  prescriptionRequired Boolean @default(false)
+  images String[] @default([])
+  tags String[] @default([])
+  isActive Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  category Category @relation(fields: [categoryId], references: [id])
+  reviews Review[]
+  orderItems OrderItem[]
+  subscriptions Subscription[]
+}
+
+model Order {
+  id String @id @default(cuid())
+  userId String
+  status OrderStatus @default(PENDING)
+  totalAmount Int
+  couponId String?
+  shippingAddress Json?
+  trackingNumber String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items OrderItem[]
+  payment Payment?
+  coupon Coupon? @relation(fields: [couponId], references: [id])
+}
+
+model OrderItem {
+  id String @id @default(cuid())
+  orderId String
+  productId String
+  quantity Int
+  unitPrice Int
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+}
+
+model Payment {
+  id String @id @default(cuid())
+  orderId String @unique
+  provider String @default("RAZORPAY")
+  providerOrderId String?
+  providerPaymentId String?
+  amount Int
+  status PaymentStatus @default(CREATED)
+  createdAt DateTime @default(now())
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model Prescription {
+  id String @id @default(cuid())
+  consultationId String
+  diagnosis String
+  medicines Json
+  pdfUrl String?
+  followUpAt DateTime?
+  createdAt DateTime @default(now())
+  consultation Consultation @relation(fields: [consultationId], references: [id], onDelete: Cascade)
+}
+
+model Review {
+  id String @id @default(cuid())
+  userId String
+  productId String?
+  veterinarianId String?
+  rating Int
+  comment String?
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id])
+  veterinarian Veterinarian? @relation(fields: [veterinarianId], references: [id])
+}
+
+model Coupon {
+  id String @id @default(cuid())
+  code String @unique
+  discountPercent Int?
+  discountAmount Int?
+  startsAt DateTime
+  endsAt DateTime
+  maxRedemptions Int?
+  orders Order[]
+}
+
+model Blog {
+  id String @id @default(cuid())
+  title String
+  slug String @unique
+  excerpt String
+  content String
+  coverImage String?
+  author String
+  seo Json?
+  published Boolean @default(false)
+  publishedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Subscription {
+  id String @id @default(cuid())
+  userId String
+  productId String
+  cadenceDays Int
+  status SubscriptionStatus @default(ACTIVE)
+  nextBillingAt DateTime
+  createdAt DateTime @default(now())
+  product Product @relation(fields: [productId], references: [id])
+}
+
+model Notification {
+  id String @id @default(cuid())
+  userId String
+  title String
+  body String
+  readAt DateTime?
+  channel String
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SupportTicket {
+  id String @id @default(cuid())
+  userId String
+  subject String
+  message String
+  status TicketStatus @default(OPEN)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id String @id @default(cuid())
+  actorId String?
+  action String
+  entity String
+  entityId String?
+  metadata Json?
+  createdAt DateTime @default(now())
+  actor User? @relation(fields: [actorId], references: [id])
+}

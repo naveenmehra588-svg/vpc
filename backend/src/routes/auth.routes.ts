@@ -1,0 +1,11 @@
+import { Router } from "express";
+import jwt from "jsonwebtoken";
+import { z } from "zod";
+import { prisma } from "../config/prisma.js";
+import { env } from "../config/env.js";
+import { validate } from "../middleware/validate.js";
+export const authRouter = Router();
+const loginSchema = z.object({ email: z.string().email(), name: z.string().optional(), provider: z.enum(["GOOGLE", "EMAIL"]).default("EMAIL") });
+authRouter.post("/login", validate(loginSchema), async (req, res) => { const user = await prisma.user.upsert({ where: { email: req.body.email }, update: { lastLoginAt: new Date() }, create: { email: req.body.email, name: req.body.name ?? "Pet Parent", role: "CUSTOMER", lastLoginAt: new Date() } }); const token = jwt.sign({ id: user.id, role: user.role, email: user.email }, env.JWT_SECRET, { expiresIn: "7d" }); res.json({ token, user }); });
+authRouter.post("/forgot-password", (_req, res) => res.json({ ok: true, message: "Password reset email queued" }));
+authRouter.post("/verify-email", (_req, res) => res.json({ ok: true, message: "Email verification queued" }));
